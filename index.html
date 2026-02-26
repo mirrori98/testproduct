@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magical Anniversary</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Sarabun:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #0b0f19;
+            color: #e2e8f0;
+            overflow: hidden; /* Prevent scrolling during intro */
+        }
+        h1, h2, h3, .fantasy-text {
+            font-family: 'Cinzel', serif;
+        }
+        
+        /* Background Stars */
+        .stars {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #1a0b2e 0%, #000000 100%);
+        }
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle infinite alternate;
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 5px #fff, 0 0 10px #e0b0ff; }
+        }
+
+        /* Gift Box Animation */
+        .gift-container {
+            transition: transform 0.3s ease, opacity 1s ease;
+        }
+        .gift-box {
+            animation: float 3s ease-in-out infinite;
+            cursor: pointer;
+            filter: drop-shadow(0 0 15px rgba(216, 180, 254, 0.6));
+            transition: filter 0.3s ease;
+        }
+        .gift-box:hover {
+            filter: drop-shadow(0 0 30px rgba(216, 180, 254, 0.9));
+            animation: shake 0.5s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        @keyframes shake {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            50% { transform: rotate(0deg); }
+            75% { transform: rotate(5deg); }
+            100% { transform: rotate(0deg); }
+        }
+        .sparkle {
+            position: absolute;
+            width: 10px; height: 10px;
+            background: radial-gradient(circle, #fff, #d8b4fe);
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        /* Book Styling */
+        .book-wrapper {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 2s ease;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .book-wrapper.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .book {
+            background: url('https://www.transparenttextures.com/patterns/aged-paper.png'), linear-gradient(to right, #eaddc5, #f4ecd8, #eaddc5);
+            border-radius: 8px 16px 16px 8px;
+            box-shadow: inset 5px 0 20px rgba(0,0,0,0.1), 10px 15px 30px rgba(0,0,0,0.5), 0 0 40px rgba(216, 180, 254, 0.2);
+            position: relative;
+            max-width: 800px;
+            width: 100%;
+            aspect-ratio: 3/4;
+            max-height: 85vh;
+            overflow: hidden;
+        }
+        @media (min-width: 768px) {
+            .book { aspect-ratio: 16/10; border-radius: 12px 24px 24px 12px; }
+        }
+        
+        .page {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
+            transform: scale(0.95);
+        }
+        .page.active {
+            opacity: 1;
+            transform: scale(1);
+            z-index: 10;
+        }
+        .page-content {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            backdrop-filter: blur(2px);
+            max-width: 100%;
+        }
+        .photo-frame {
+            border: 8px solid #fff;
+            border-bottom-width: 24px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            border-radius: 2px;
+            transform: rotate(-2deg);
+            transition: transform 0.3s ease;
+            margin: 0 auto 1.5rem auto;
+            max-width: 280px;
+        }
+        @media (min-width: 768px) {
+            .photo-frame { max-width: 350px; }
+        }
+        .photo-frame:hover {
+            transform: rotate(1deg) scale(1.02);
+        }
+        .page-decor {
+            position: absolute;
+            width: 50px; opacity: 0.4; pointer-events: none;
+        }
+        .decor-tl { top: 15px; left: 15px; }
+        .decor-br { bottom: 15px; right: 15px; transform: rotate(180deg); }
+
+        /* Custom buttons */
+        .btn-magic {
+            background: linear-gradient(135deg, #8b5cf6, #d8b4fe);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+            transition: all 0.3s ease;
+            font-family: 'Cinzel', serif;
+        }
+        .btn-magic:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+        }
+        .btn-magic:active {
+            transform: translateY(1px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- พื้นหลังดวงดาว -->
+    <div class="stars" id="stars-container"></div>
+
+    <!-- YouTube Player (ซ่อนไว้) -->
+    <!-- เปลี่ยนรหัสวิดีโอ YouTube ที่ตรงนี้ (ตรง yJg-Y5byMMw) -->
+    <div style="position: absolute; width: 0; height: 0; overflow: hidden; opacity: 0;">
+        <iframe id="bg-music" width="10" height="10" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+
+    <!-- หน้ากล่องของขวัญ (Intro) -->
+    <div id="intro-screen" class="fixed inset-0 flex flex-col items-center justify-center z-50">
+        <div class="text-center mb-8 opacity-0 animate-[fadeIn_2s_ease-in_forwards]">
+            <h1 class="text-3xl md:text-5xl text-purple-200 mb-2 drop-shadow-[0_0_10px_rgba(216,180,254,0.8)]">Magical Gift</h1>
+            <p class="text-purple-300 text-lg">มีของขวัญเวทมนตร์ส่งมาถึง...</p>
+        </div>
+        
+        <div class="gift-container" id="gift-box" onclick="openGift()">
+            <svg class="gift-box w-32 h-32 md:w-48 md:h-48 text-purple-400" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22 6H16.4C16.8 5.6 17 5.1 17 4.5C17 3.1 15.9 2 14.5 2C13.4 2 12.4 2.7 12 3.6C11.6 2.7 10.6 2 9.5 2C8.1 2 7 3.1 7 4.5C7 5.1 7.2 5.6 7.6 6H2C1.4 6 1 6.4 1 7V11C1 11.6 1.4 12 2 12H3V20C3 21.1 3.9 22 5 22H19C20.1 22 21 21.1 21 20V12H22C22.6 12 23 11.6 23 11V7C23 6.4 22.6 6 22 6ZM14.5 4C14.8 4 15 4.2 15 4.5C15 4.8 14.8 5 14.5 5H12.6C13 4.4 13.7 4 14.5 4ZM9.5 4C10.3 4 11 4.4 11.4 5H9.5C9.2 5 9 4.8 9 4.5C9 4.2 9.2 4 9.5 4ZM3 8H11V10H3V8ZM5 20V12H11V20H5ZM19 20H13V12H19V20ZM21 10H13V8H21V10Z"/>
+            </svg>
+            <p class="text-center mt-6 text-purple-200 animate-pulse cursor-pointer">แตะเพื่อเปิดกล่อง</p>
+        </div>
+    </div>
+
+    <!-- หน้าหนังสือ (Main Content) -->
+    <div id="book-screen" class="book-wrapper">
+        <div class="book text-gray-800">
+            <!-- ขอบตกแต่งหนังสือ -->
+            <svg class="page-decor decor-tl text-purple-900" viewBox="0 0 100 100" fill="currentColor"><path d="M0 0h100v10H10v90H0z"/><circle cx="20" cy="20" r="5"/></svg>
+            <svg class="page-decor decor-br text-purple-900" viewBox="0 0 100 100" fill="currentColor"><path d="M0 0h100v10H10v90H0z"/><circle cx="20" cy="20" r="5"/></svg>
+
+            <!-- คอนเทนต์จะถูกสร้างด้วย JavaScript -->
+            <div id="pages-container" class="relative w-full h-full"></div>
+
+            <!-- ปุ่มควบคุมการเปิดหน้า -->
+            <div class="absolute bottom-6 left-0 w-full flex justify-between px-8 z-20">
+                <button id="prev-btn" onclick="prevPage()" class="btn-magic opacity-0 pointer-events-none">ย้อนกลับ</button>
+                <div id="page-indicator" class="text-purple-900 font-bold opacity-50 pt-2 fantasy-text">1 / 4</div>
+                <button id="next-btn" onclick="nextPage()" class="btn-magic">หน้าถัดไป</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ข้อมูลหน้าหนังสือ (เปลี่ยนรูปภาพและข้อความได้ตรงนี้)
+        const pagesData = [
+            {
+                image: "https://images.unsplash.com/photo-1519681393784-d120267933ba?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                title: "Chapter I: จุดเริ่มต้น",
+                text: "กาลครั้งหนึ่ง... ในจักรวาลที่แสนกว้างใหญ่และดวงดาวนับล้านดวง เวทมนตร์ได้นำพาให้เรามาพบกัน"
+            },
+            {
+                image: "https://images.unsplash.com/photo-1518133835878-5a93ac3bf5c1?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                title: "Chapter II: ความทรงจำ",
+                text: "ทุกช่วงเวลาที่ได้ใช้ร่วมกัน เหมือนกับการเขียนนิยายเล่มโปรด ที่ยิ่งอ่านยิ่งไม่อยากให้จบลง"
+            },
+            {
+                image: "https://images.unsplash.com/photo-1494774157365-9e04c6720e47?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                title: "Chapter III: เวทมนตร์ที่มีอยู่จริง",
+                text: "รอยยิ้มของคุณคือมนตร์สะกดที่ทำให้โลกทั้งใบสดใสขึ้นมาเสมอ ขอบคุณที่เข้ามาเป็นเวทมนตร์ในชีวิต"
+            },
+            {
+                image: "https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+                title: "Happy Anniversary",
+                text: "อยู่เป็นความสุขและเขียนเรื่องราวในหนังสือเล่มนี้ไปด้วยกันอีกนานๆ นะ ❤️"
+            }
+        ];
+
+        let currentPage = 0;
+
+        // สร้างดวงดาวพื้นหลัง
+        function createStars() {
+            const container = document.getElementById('stars-container');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                const size = Math.random() * 3;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.animationDuration = `${Math.random() * 3 + 1}s`;
+                star.style.animationDelay = `${Math.random() * 2}s`;
+                container.appendChild(star);
+            }
+        }
+
+        // เอฟเฟกต์ตอนเปิดกล่อง
+        function createExplosion(x, y) {
+            for (let i = 0; i < 30; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                document.body.appendChild(sparkle);
+                
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 50 + Math.random() * 100;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity;
+                
+                sparkle.style.left = x + 'px';
+                sparkle.style.top = y + 'px';
+                
+                sparkle.animate([
+                    { transform: 'translate(0,0) scale(1)', opacity: 1 },
+                    { transform: `translate(${tx}px, ${ty}px) scale(0)`, opacity: 0 }
+                ], {
+                    duration: 1000 + Math.random() * 500,
+                    easing: 'cubic-bezier(0, .9, .57, 1)'
+                });
+                
+                setTimeout(() => sparkle.remove(), 1500);
+            }
+        }
+
+        // ฟังก์ชันเมื่อกดเปิดกล่อง
+        function openGift() {
+            const box = document.getElementById('gift-box');
+            const rect = box.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            // เล่นเอฟเฟกต์
+            createExplosion(centerX, centerY);
+            
+            // เล่นเพลง YouTube (ใส่ Video ID ที่ต้องการตรงตัวแปรนี้)
+            const youtubeVideoId = 'W27S2N-YwTQ'; // ตัวอย่าง: เพลงเปียโน Ghibli
+            const iframe = document.getElementById('bg-music');
+            iframe.src = `https://www.youtube.com/embed/${youtubeVideoId}?autoplay=1&loop=1&playlist=${youtubeVideoId}&controls=0`;
+
+            // ซ่อนหน้า Intro
+            document.getElementById('intro-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('intro-screen').style.display = 'none';
+                
+                // โชว์หน้าหนังสือ
+                const bookScreen = document.getElementById('book-screen');
+                bookScreen.classList.add('active');
+                
+                renderPages();
+            }, 1000);
+        }
+
+        // สร้างเนื้อหาในหนังสือ
+        function renderPages() {
+            const container = document.getElementById('pages-container');
+            container.innerHTML = '';
+            
+            pagesData.forEach((data, index) => {
+                const page = document.createElement('div');
+                page.className = `page ${index === 0 ? 'active' : ''}`;
+                page.id = `page-${index}`;
+                
+                page.innerHTML = `
+                    <div class="photo-frame">
+                        <img src="${data.image}" alt="Memory" class="w-full h-auto object-cover aspect-square md:aspect-[4/3]">
+                    </div>
+                    <div class="page-content">
+                        <h2 class="text-xl md:text-2xl font-bold text-purple-900 mb-3 fantasy-text">${data.title}</h2>
+                        <p class="text-gray-700 text-sm md:text-base leading-relaxed">${data.text}</p>
+                    </div>
+                `;
+                container.appendChild(page);
+            });
+            updateControls();
+        }
+
+        // เปลี่ยนหน้า
+        function nextPage() {
+            if (currentPage < pagesData.length - 1) {
+                document.getElementById(`page-${currentPage}`).classList.remove('active');
+                currentPage++;
+                document.getElementById(`page-${currentPage}`).classList.add('active');
+                updateControls();
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 0) {
+                document.getElementById(`page-${currentPage}`).classList.remove('active');
+                currentPage--;
+                document.getElementById(`page-${currentPage}`).classList.add('active');
+                updateControls();
+            }
+        }
+
+        function updateControls() {
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const indicator = document.getElementById('page-indicator');
+            
+            indicator.textContent = `${currentPage + 1} / ${pagesData.length}`;
+            
+            if (currentPage === 0) {
+                prevBtn.classList.add('opacity-0', 'pointer-events-none');
+            } else {
+                prevBtn.classList.remove('opacity-0', 'pointer-events-none');
+            }
+            
+            if (currentPage === pagesData.length - 1) {
+                nextBtn.classList.add('opacity-0', 'pointer-events-none');
+            } else {
+                nextBtn.classList.remove('opacity-0', 'pointer-events-none');
+            }
+        }
+
+        // เริ่มต้นการทำงาน
+        window.onload = () => {
+            createStars();
+        };
+    </script>
+</body>
+</html>
